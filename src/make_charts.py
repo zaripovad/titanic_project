@@ -1,12 +1,26 @@
+import csv
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import pandas as pd
 
-df = pd.read_csv("data/source.csv")
+rows = []
+with open("data/source.csv", newline="", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        rows.append(row)
 
-female = df[df["Sex"] == "female"]["Survived"].mean() * 100
-male = df[df["Sex"] == "male"]["Survived"].mean() * 100
+def survival_rate(filter_func):
+    total = 0
+    survived = 0
+    for r in rows:
+        if filter_func(r):
+            total += 1
+            if r["Survived"] == "1":
+                survived += 1
+    return survived / total * 100 if total else 0
+
+female = survival_rate(lambda r: r["Sex"] == "female")
+male = survival_rate(lambda r: r["Sex"] == "male")
 
 plt.bar(["Женщины", "Мужчины"], [female, male], color=["pink", "blue"])
 plt.title("Выживаемость по полу")
@@ -14,9 +28,9 @@ plt.ylabel("Процент выживших")
 plt.savefig("charts/chart_sex.png")
 plt.close()
 
-p1 = df[df["Pclass"] == 1]["Survived"].mean() * 100
-p2 = df[df["Pclass"] == 2]["Survived"].mean() * 100
-p3 = df[df["Pclass"] == 3]["Survived"].mean() * 100
+p1 = survival_rate(lambda r: r["Pclass"] == "1")
+p2 = survival_rate(lambda r: r["Pclass"] == "2")
+p3 = survival_rate(lambda r: r["Pclass"] == "3")
 
 plt.bar(["1 класс", "2 класс", "3 класс"], [p1, p2, p3], color=["gold", "silver", "brown"])
 plt.title("Выживаемость по классу")
@@ -27,10 +41,9 @@ plt.close()
 names = []
 values = []
 for sex in ["female", "male"]:
-    for pclass in [1, 2, 3]:
-        group = df[(df["Sex"] == sex) & (df["Pclass"] == pclass)]
-        names.append(sex + " " + str(pclass))
-        values.append(group["Survived"].mean() * 100)
+    for pclass in ["1", "2", "3"]:
+        names.append(sex + " " + pclass)
+        values.append(survival_rate(lambda r, s=sex, c=pclass: r["Sex"] == s and r["Pclass"] == c))
 
 plt.bar(names, values)
 plt.title("Пол и класс")
@@ -38,7 +51,11 @@ plt.xticks(rotation=45)
 plt.savefig("charts/chart_sex_class.png")
 plt.close()
 
-ages = df["Age"].dropna()
+ages = []
+for r in rows:
+    if r["Age"] != "":
+        ages.append(float(r["Age"]))
+
 plt.hist(ages, bins=20, color="green")
 plt.title("Возраст пассажиров")
 plt.xlabel("Возраст")

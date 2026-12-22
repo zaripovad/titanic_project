@@ -1,13 +1,26 @@
-import pandas as pd
+import csv
 
-df = pd.read_csv("data/source.csv")
+rows = []
+with open("data/source.csv", newline="", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        rows.append(row)
 
-female = df[df["Sex"] == "female"]["Survived"].mean() * 100
-male = df[df["Sex"] == "male"]["Survived"].mean() * 100
+def survival_rate(filter_func):
+    total = 0
+    survived = 0
+    for r in rows:
+        if filter_func(r):
+            total += 1
+            if r["Survived"] == "1":
+                survived += 1
+    return survived / total * 100 if total else 0
 
-p1 = df[df["Pclass"] == 1]["Survived"].mean() * 100
-p2 = df[df["Pclass"] == 2]["Survived"].mean() * 100
-p3 = df[df["Pclass"] == 3]["Survived"].mean() * 100
+female = survival_rate(lambda r: r["Sex"] == "female")
+male = survival_rate(lambda r: r["Sex"] == "male")
+p1 = survival_rate(lambda r: r["Pclass"] == "1")
+p2 = survival_rate(lambda r: r["Pclass"] == "2")
+p3 = survival_rate(lambda r: r["Pclass"] == "3")
 
 f = open("report.md", "w", encoding="utf-8")
 f.write("# Отчёт по Титанику\n\n")
