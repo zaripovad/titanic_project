@@ -1,6 +1,6 @@
 import pandas as pd
 
-df = pd.read_csv("data/titanic.csv")
+df = pd.read_csv("data/source.csv")
 
 female = df[df["Sex"] == "female"]["Survived"].mean() * 100
 male = df[df["Sex"] == "male"]["Survived"].mean() * 100
@@ -9,7 +9,7 @@ p1 = df[df["Pclass"] == 1]["Survived"].mean() * 100
 p2 = df[df["Pclass"] == 2]["Survived"].mean() * 100
 p3 = df[df["Pclass"] == 3]["Survived"].mean() * 100
 
-f = open("charts/report.md", "w", encoding="utf-8")
+f = open("report.md", "w", encoding="utf-8")
 f.write("# Отчёт по Титанику\n\n")
 f.write("Вопрос: как пол и класс влияли на выживание?\n\n")
 f.write("Женщины выжили: " + str(round(female, 1)) + "%\n")
@@ -21,4 +21,4 @@ f.write("Вывод: пол и класс сильно влияли на шан�
 f.write("Женщины спасались чаще, а 1 класс был в привилегии.\n")
 f.close()
 
-print("Отчёт готов: charts/report.md")
+print("Отчёт готов: report.md")

@@ -3,7 +3,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-df = pd.read_csv("data/titanic.csv")
+df = pd.read_csv("data/source.csv")
 
 female = df[df["Sex"] == "female"]["Survived"].mean() * 100
 male = df[df["Sex"] == "male"]["Survived"].mean() * 100

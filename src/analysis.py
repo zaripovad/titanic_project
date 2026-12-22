@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-df = pd.read_csv("data/titanic.csv")
+df = pd.read_csv("data/source.csv")
 
 print("=== Выживаемость по полу ===")
 for sex in ["female", "male"]:
